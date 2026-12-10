@@ -1,4 +1,4 @@
-.PHONY: all build check test test-all fmt clippy clean bench run-example doc
+.PHONY: all build build-release check test test-all test-python fmt clippy clean bench run-example doc
 
 CARGO ?= cargo
 PYTHON ?= python3
