@@ -20,7 +20,7 @@ test:
 test-all: test test-python
 
 test-python:
-	pytest python/tests -v || $(PYTHON) -m unittest discover -s python/tests -p "test_*.py"
+	cd python && $(PYTHON) -m unittest discover -s tests -p "test_*.py" -v
 
 fmt:
 	$(CARGO) fmt --all
