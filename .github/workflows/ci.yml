@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Test Python SDK
+        run: make test-python
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.88.0 --profile minimal --no-self-update
       - name: Test locked workspace
