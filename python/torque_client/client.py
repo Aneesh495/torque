@@ -61,4 +61,5 @@ class TorqueAdminClient:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 return resp.status == 200
         except urllib.error.HTTPError as e:
+            e.close()
             return False
