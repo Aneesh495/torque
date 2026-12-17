@@ -1,6 +1,8 @@
 """Unit tests for the Torque Python SDK."""
 
+import io
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch, MagicMock
 from torque_client.models import ServerStats
 from torque_client.client import TorqueAdminClient
@@ -63,6 +65,16 @@ class TestTorqueAdminClient(unittest.TestCase):
         stats = self.client.get_stats()
         self.assertEqual(stats.requests.total, 100)
         self.assertEqual(stats.connections, 5)
+
+    @patch("urllib.request.urlopen")
+    def test_failed_reload_closes_http_error_body(self, mock_urlopen):
+        body = io.BytesIO(b'{"error":"configuration rejected"}')
+        mock_urlopen.side_effect = HTTPError(
+            "http://127.0.0.1:9090/config/reload", 400, "Bad Request", {}, body,
+        )
+
+        self.assertFalse(self.client.trigger_hot_reload())
+        self.assertTrue(body.closed)
 
 
 if __name__ == "__main__":
