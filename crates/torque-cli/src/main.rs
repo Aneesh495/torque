@@ -325,7 +325,14 @@ async fn run_bench(args: BenchArgs) -> Result<()> {
     );
     println!("===============================================================================");
 
+    if args.concurrency == 0 {
+        bail!("--concurrency must be at least 1");
+    }
+
+    // Spread the requests across workers so the total matches --requests even
+    // when it does not divide evenly; the first `remainder` workers send one extra.
     let requests_per_worker = args.requests / args.concurrency;
+    let remainder = args.requests % args.concurrency;
     let completed = Arc::new(AtomicUsize::new(0));
     let errors = Arc::new(AtomicUsize::new(0));
     let hist = Arc::new(parking_lot::Mutex::new(HdrHistogram::new()));
@@ -336,7 +343,7 @@ async fn run_bench(args: BenchArgs) -> Result<()> {
     let start = Instant::now();
     let mut handles = Vec::new();
 
-    for _ in 0..args.concurrency {
+    for worker in 0..args.concurrency {
         let comp = completed.clone();
         let errs = errors.clone();
         let h = hist.clone();
@@ -348,7 +355,8 @@ async fn run_bench(args: BenchArgs) -> Result<()> {
             );
             let req_bytes = req_str.as_bytes();
 
-            for _ in 0..requests_per_worker {
+            let worker_requests = requests_per_worker + usize::from(worker < remainder);
+            for _ in 0..worker_requests {
                 let call_start = Instant::now();
                 match TcpStream::connect(target_addr).await {
                     Ok(mut stream) => {
