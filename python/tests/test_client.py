@@ -56,6 +56,17 @@ class TestTorqueAdminClient(unittest.TestCase):
         self.assertTrue(self.client.is_alive())
 
     @patch("urllib.request.urlopen")
+    def test_health_probes_close_http_error_body(self, mock_urlopen):
+        for endpoint, probe in (("healthz", self.client.is_alive), ("ready", self.client.is_ready)):
+            with self.subTest(endpoint=endpoint):
+                body = io.BytesIO(b"temporarily unavailable")
+                mock_urlopen.side_effect = HTTPError(
+                    f"http://127.0.0.1:9090/{endpoint}", 503, "Unavailable", {}, body,
+                )
+                self.assertFalse(probe())
+                self.assertTrue(body.closed)
+
+    @patch("urllib.request.urlopen")
     def test_get_stats_success(self, mock_urlopen):
         mock_resp = MagicMock()
         mock_resp.status = 200

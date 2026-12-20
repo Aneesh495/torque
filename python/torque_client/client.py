@@ -21,6 +21,9 @@ class TorqueAdminClient:
             req = urllib.request.Request(url, method="GET")
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 return resp.status == 200
+        except urllib.error.HTTPError as error:
+            error.close()
+            return False
         except Exception:
             return False
 
@@ -31,6 +34,9 @@ class TorqueAdminClient:
             req = urllib.request.Request(url, method="GET")
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 return resp.status == 200
+        except urllib.error.HTTPError as error:
+            error.close()
+            return False
         except Exception:
             return False
 
