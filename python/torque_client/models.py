@@ -1,6 +1,7 @@
 """Strongly-typed data models for Torque telemetry, health, and server metrics."""
 
 from dataclasses import dataclass
+import math
 from typing import Dict, Any
 
 
@@ -53,12 +54,13 @@ class LatencyMetrics:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "LatencyMetrics":
-        return cls(
-            mean_ms=float(data.get("mean", 0.0)),
-            p50_ms=float(data.get("p50", 0.0)),
-            p90_ms=float(data.get("p90", 0.0)),
-            p99_ms=float(data.get("p99", 0.0)),
-        )
+        values = {}
+        for field in ("mean", "p50", "p90", "p99"):
+            value = float(data.get(field, 0.0))
+            if not math.isfinite(value):
+                raise ValueError(f"nonfinite latency metric: {field}")
+            values[f"{field}_ms"] = value
+        return cls(**values)
 
 
 @dataclass

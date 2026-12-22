@@ -43,6 +43,15 @@ class TestTorqueModels(unittest.TestCase):
         self.assertAlmostEqual(stats.latency.p99_ms, 8.70)
 
 
+    def test_latency_rejects_nonfinite_values(self):
+        for field in ("mean", "p50", "p90", "p99"):
+            for value in (float("nan"), float("inf"), float("-inf"), "1e999"):
+                with self.subTest(field=field, value=value):
+                    with self.assertRaises(ValueError):
+                        ServerStats.from_dict({"latency": {field: value}})
+        self.assertEqual(ServerStats.from_dict({"latency": {"mean": 0}}).latency.mean_ms, 0)
+
+
 class TestTorqueAdminClient(unittest.TestCase):
     def setUp(self):
         self.client = TorqueAdminClient("http://127.0.0.1:9090")
