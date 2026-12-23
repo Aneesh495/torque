@@ -59,6 +59,8 @@ class LatencyMetrics:
             value = float(data.get(field, 0.0))
             if not math.isfinite(value):
                 raise ValueError(f"nonfinite latency metric: {field}")
+            if value < 0:
+                raise ValueError(f"negative latency metric: {field}")
             values[f"{field}_ms"] = value
         return cls(**values)
 
