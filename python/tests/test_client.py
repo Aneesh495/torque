@@ -43,6 +43,19 @@ class TestTorqueModels(unittest.TestCase):
         self.assertAlmostEqual(stats.latency.p99_ms, 8.70)
 
 
+    def test_stats_counters_reject_non_integer_or_negative_values(self):
+        fields = (("connections", None), ("requests", "total"),
+                  ("requests", "2xx"), ("requests", "3xx"), ("requests", "4xx"),
+                  ("requests", "5xx"), ("bytes", "sent"), ("bytes", "received"))
+        for section, key in fields:
+            for value in (-1, 1.5, True, "3", None):
+                with self.subTest(section=section, key=key, value=value):
+                    payload = {section: value if key is None else {key: value}}
+                    with self.assertRaises(ValueError):
+                        ServerStats.from_dict(payload)
+        self.assertEqual(ServerStats.from_dict({"bytes": {"sent": 2**64-1}}).bytes.sent_bytes, 2**64-1)
+        self.assertEqual(ServerStats.from_dict({}).connections, 0)
+
     def test_latency_rejects_negative_values(self):
         for field in ("mean", "p50", "p90", "p99"):
             with self.subTest(field=field):

@@ -5,6 +5,13 @@ import math
 from typing import Dict, Any
 
 
+def _counter(data: Dict[str, Any], field: str) -> int:
+    value = data.get(field, 0)
+    if type(value) is not int or value < 0:
+        raise ValueError(f"invalid nonnegative integer counter: {field}")
+    return value
+
+
 @dataclass
 class RequestBreakdown:
     total: int
@@ -16,11 +23,11 @@ class RequestBreakdown:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "RequestBreakdown":
         return cls(
-            total=int(data.get("total", 0)),
-            status_2xx=int(data.get("2xx", 0)),
-            status_3xx=int(data.get("3xx", 0)),
-            status_4xx=int(data.get("4xx", 0)),
-            status_5xx=int(data.get("5xx", 0)),
+            total=_counter(data, "total"),
+            status_2xx=_counter(data, "2xx"),
+            status_3xx=_counter(data, "3xx"),
+            status_4xx=_counter(data, "4xx"),
+            status_5xx=_counter(data, "5xx"),
         )
 
 
@@ -40,8 +47,8 @@ class BandwidthMetrics:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "BandwidthMetrics":
         return cls(
-            sent_bytes=int(data.get("sent", 0)),
-            received_bytes=int(data.get("received", 0)),
+            sent_bytes=_counter(data, "sent"),
+            received_bytes=_counter(data, "received"),
         )
 
 
@@ -76,7 +83,7 @@ class ServerStats:
     def from_dict(cls, data: Dict[str, Any]) -> "ServerStats":
         return cls(
             requests=RequestBreakdown.from_dict(data.get("requests", {})),
-            connections=int(data.get("connections", 0)),
+            connections=_counter(data, "connections"),
             bytes=BandwidthMetrics.from_dict(data.get("bytes", {})),
             latency=LatencyMetrics.from_dict(data.get("latency", {})),
         )
